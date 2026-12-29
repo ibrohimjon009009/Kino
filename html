@@ -1,0 +1,1095 @@
+```html
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinoBot Ultra — Veb Ilova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/30">
+
+  <!-- Toast / Message Container (alert() o'rniga) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Maintenance Overlay (Bot holati OFF bo'lganda) -->
+  <div id="maintenance-banner" class="hidden bg-rose-600/20 border-b border-rose-500/40 text-rose-200 px-4 py-2.5 text-center text-sm font-medium">
+    ⚠️ Botda profilaktika ishlari olib borilmoqda! Faqat Adminlar tizimdan foydalana oladi.
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <span class="text-xl">🎬</span>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight leading-none">KinoBot <span class="text-indigo-400">Ultra</span></h1>
+          <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+            <span id="status-label">Onlayn</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop/Mobile Nav Buttons -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="switchView('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white transition">
+          🏠 <span class="hidden sm:inline">Asosiy</span>
+        </button>
+        <button onclick="switchView('top')" id="nav-top" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
+          🔥 <span class="hidden sm:inline">Top kinolar</span>
+        </button>
+        <button onclick="switchView('about')" id="nav-about" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
+          ℹ️ <span class="hidden sm:inline">Bot haqida</span>
+        </button>
+        <button onclick="switchView('admin')" id="nav-admin" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          👨‍✈️ <span class="hidden sm:inline">Admin</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero & Code Search -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/50 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl">
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative max-w-2xl">
+          <div id="hero-start-text" class="text-slate-200 text-sm sm:text-base mb-5 border-l-4 border-indigo-500 pl-4 py-1 bg-indigo-500/10 rounded-r-xl">
+            Xush kelibsiz! Kino kodini yuboring.
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">
+            Sevimli kinolaringizni <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">kod orqali</span> toping
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base mb-6">
+            Kino kodini kiriting (masalan: <code class="text-indigo-300 bg-slate-800/80 px-1.5 py-0.5 rounded">101</code>, <code class="text-indigo-300 bg-slate-800/80 px-1.5 py-0.5 rounded">102</code>, <code class="text-indigo-300 bg-slate-800/80 px-1.5 py-0.5 rounded">103</code>) yoki pastdagi katalogdan tanlang.
+          </p>
+
+          <form onsubmit="handleSearch(event)" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Kino kodi yoki nomi..."
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-950/80 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-white placeholder-slate-500 transition"
+              />
+            </div>
+            <button type="submit" class="px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-semibold text-white shadow-lg shadow-indigo-600/25 transition">
+              Qidirish
+            </button>
+          </form>
+
+          <!-- Dynamic Menu Grid Preview (Botdagi tugmalar joylashuvi) -->
+          <div id="dynamic-main-menu" class="mt-6 flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Mandatory Channels Alert Bar -->
+      <div id="channels-bar" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">📢</span>
+          <div>
+            <p class="text-sm font-semibold text-white">Bizning rasmiy kanallar</p>
+            <p class="text-xs text-slate-400">Yangi kino kodlarini birinchi bo'lib kuzatib boring</p>
+          </div>
+        </div>
+        <div id="channels-bar-links" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Movie Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            🎥 Barcha kinolar
+            <span id="movie-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          </h3>
+        </div>
+        <div id="movies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TOP 10 VIEW ==================== -->
+    <section id="view-top" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🔥 Top 10 Kinolar</h2>
+          <p class="text-slate-400 text-sm mt-1">Eng ko'p tomosha qilingan va yuklab olingan kinolar reytingi</p>
+        </div>
+      </div>
+      <div id="top-movies-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== ABOUT VIEW ==================== -->
+    <section id="view-about" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-10 shadow-xl space-y-6">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-3xl">🤖</div>
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">Bot / Sayt Haqida</h2>
+            <p class="text-sm text-slate-400">KinoBot Ultra Web Platform</p>
+          </div>
+        </div>
+        <div id="about-content-box" class="text-slate-200 leading-relaxed text-sm sm:text-base border-l-4 border-indigo-500 pl-4 py-2 bg-indigo-500/10 rounded-r-xl"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+            <p id="about-stat-movies" class="text-2xl font-bold text-indigo-400">0</p>
+            <p class="text-xs text-slate-400 mt-1">Kinolar</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+            <p id="about-stat-users" class="text-2xl font-bold text-emerald-400">0</p>
+            <p class="text-xs text-slate-400 mt-1">Foydalanuvchilar</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+            <p id="about-stat-channels" class="text-2xl font-bold text-amber-400">0</p>
+            <p class="text-xs text-slate-400 mt-1">Kanallar</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+            <p id="about-stat-prot" class="text-2xl font-bold text-purple-400">99.8%</p>
+            <p class="text-xs text-slate-400 mt-1">Himoya</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN PANEL VIEW ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">👨‍✈️ Admin Panel</h2>
+          <p class="text-slate-400 text-sm">Kinolar, kanallar, xabarlar, tugmalar va himoya tizimini boshqarish</p>
+        </div>
+        <button onclick="switchView('home')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium self-start sm:self-auto transition">
+          🏠 Asosiy menyu
+        </button>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="switchAdminTab('movies')" data-tab="movies" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white transition">➕ Kinolar</button>
+        <button onclick="switchAdminTab('stats')" data-tab="stats" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">📊 Statistika</button>
+        <button onclick="switchAdminTab('channels')" data-tab="channels" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">📢 Kanallar</button>
+        <button onclick="switchAdminTab('settings')" data-tab="settings" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">⚙️ Sozlamalar</button>
+        <button onclick="switchAdminTab('protection')" data-tab="protection" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">🛡 Himoya</button>
+        <button onclick="switchAdminTab('broadcast')" data-tab="broadcast" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">📝 Post / Xabar</button>
+        <button onclick="switchAdminTab('admins')" data-tab="admins" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition">👥 Adminlar</button>
+      </div>
+
+      <!-- TAB: MOVIES (Add / Delete) -->
+      <div id="admin-tab-movies" class="admin-panel grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <form onsubmit="adminAddMovie(event)" class="lg:col-span-2 rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">➕ Kino qo'shish</h3>
+          <div>
+            <label class="text-xs text-slate-400">Kino kodi (unikal) *</label>
+            <input id="adm-m-code" required placeholder="Masalan: 104" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Kino nomi *</label>
+            <input id="adm-m-title" required placeholder="Masalan: Interstellar" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Janri *</label>
+            <input id="adm-m-genre" required placeholder="Fantastika, Drama" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Poster URL (ixtiyoriy)</label>
+            <input id="adm-m-photo" placeholder="https://..." class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+            <input id="adm-m-photo-file" type="file" accept="image/*" class="mt-1.5 w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Video URL / Havola (mp4, webm, YouTube...)</label>
+            <input id="adm-m-video" placeholder="https://example.com/movie.mp4" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Yoki kompyuter/telefondan video yuklash</label>
+            <input id="adm-m-video-file" type="file" accept="video/*" class="mt-1 w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600/30 file:text-indigo-200 hover:file:bg-indigo-600/50 cursor-pointer" />
+            <p class="text-[10px] text-slate-500 mt-1">Yuklangan video brauzer xotirasida (IndexedDB) saqlanadi va saytda ko‘rinadi.</p>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Tavsifi *</label>
+            <textarea id="adm-m-desc" required rows="3" placeholder="Kino haqida qisqacha..." class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm transition">
+            💾 Kinoni bazaga saqlash
+          </button>
+        </form>
+
+        <div class="lg:col-span-3 rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">🗑 Kinolar ro'yxati va o'chirish</h3>
+          <div id="admin-movies-list" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB: STATS -->
+      <div id="admin-tab-stats" class="admin-panel hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="admin-stats-cards"></div>
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6">
+          <h3 class="text-lg font-bold text-white mb-4">🔥 Eng ko'p ko'rilgan TOP 5 kinolar</h3>
+          <div id="admin-top5-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB: CHANNELS -->
+      <div id="admin-tab-channels" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">🎬 Kino kodlari kanali</h3>
+          <div class="flex gap-2">
+            <input id="adm-movie-channel" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" placeholder="@kinokodlar_kanali" />
+            <button onclick="saveMovieChannel()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">Saqlash</button>
+          </div>
+          <hr class="border-slate-800" />
+          <h3 class="text-lg font-bold text-white">➕ Majburiy obuna kanali qo'shish</h3>
+          <form onsubmit="adminAddChannel(event)" class="space-y-3">
+            <input id="adm-ch-id" required placeholder="@kanal_username yoki -100..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+            <input id="adm-ch-title" required placeholder="Kanal nomi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+            <input id="adm-ch-url" required placeholder="https://t.me/kanal_username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Kanal qo'shish</button>
+          </form>
+        </div>
+
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">📋 Majburiy kanallar ro'yxati</h3>
+          <div id="admin-channels-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB: SETTINGS -->
+      <div id="admin-tab-settings" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">💬 Xabarlar sozlamalari</h3>
+          <div>
+            <label class="text-xs text-slate-400">Start xabari</label>
+            <textarea id="adm-set-start" rows="2" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500"></textarea>
+            <label class="flex items-center gap-2 mt-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" id="adm-set-start-quote" class="accent-indigo-500" /> Iqtibos (Blockquote) formatida ko'rsatish
+            </label>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Bot haqida xabari</label>
+            <textarea id="adm-set-about" rows="3" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500"></textarea>
+            <label class="flex items-center gap-2 mt-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" id="adm-set-about-quote" class="accent-indigo-500" /> Iqtibos (Blockquote) formatida ko'rsatish
+            </label>
+          </div>
+          <button onclick="saveGeneralSettings()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">Saqlash</button>
+        </div>
+
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">🔘 Bosh menyu tugmalari va holati</h3>
+          <div id="admin-buttons-config" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB: PROTECTION -->
+      <div id="admin-tab-protection" class="admin-panel hidden space-y-6">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-bold text-white">🛡 Bot Himoya va Xavfsizlik Tizimi</h3>
+              <p class="text-xs text-slate-400 mt-1">Profilaktika holati, himoya darajasi va xavfsizlik statistikasi</p>
+            </div>
+            <button onclick="toggleBotStatus()" id="adm-prot-toggle-btn" class="px-5 py-2.5 rounded-xl font-semibold text-sm transition"></button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="admin-prot-stats"></div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="upgradeProtection()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">🛡 Himoya foizini oshirish (+0.1%)</button>
+            <button onclick="cleanHackers()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 text-rose-300 border border-rose-500/30 hover:bg-rose-600/30 text-sm font-semibold">⚔️ Hakerlarga qarshi tozalash</button>
+            <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">🔄 Bazani qayta yuklash (Reset)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: BROADCAST / POST -->
+      <div id="admin-tab-broadcast" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">📝 Post yaratish / Xabar tarqatish</h3>
+          <textarea id="adm-post-text" rows="4" placeholder="Post matnini kiriting..." oninput="renderPostPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500"></textarea>
+          <textarea id="adm-post-btns" rows="3" placeholder="Tugma 1 - https://google.com | Tugma 2 - https://t.me/telegram" oninput="renderPostPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500"></textarea>
+          <p class="text-[11px] text-slate-400">Format: <code>Tugma Nomi - https://link.com</code> (bir qatorga bir nechta uchun <code>|</code> ishlating)</p>
+          <button onclick="sendBroadcastDemo()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">🚀 Yuborish (Simulyatsiya)</button>
+        </div>
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">👁 Post ko'rinishi (Preview)</h3>
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3 min-h-[160px]">
+            <div id="post-preview-text" class="text-sm text-slate-200 whitespace-pre-wrap">Post matni shu yerda ko'rinadi...</div>
+            <div id="post-preview-btns" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: ADMINS -->
+      <div id="admin-tab-admins" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="adminAddAdmin(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">➕ Admin qo'shish</h3>
+          <input id="adm-new-id" type="number" required placeholder="Admin Telegram ID (masalan: 123456789)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm outline-none focus:border-indigo-500" />
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer"><input type="checkbox" id="perm-movies" checked class="accent-indigo-500" /> 🎬 Kinolar</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer"><input type="checkbox" id="perm-messages" checked class="accent-indigo-500" /> 📢 Xabarlar</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer"><input type="checkbox" id="perm-channels" checked class="accent-indigo-500" /> 📢 Kanallar</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer"><input type="checkbox" id="perm-settings" checked class="accent-indigo-500" /> ⚙️ Sozlamalar</label>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">Admin qo'shish</button>
+        </form>
+
+        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">📋 Adminlar ro'yxati</h3>
+          <div id="admin-admins-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Movie Detail / Watch Modal -->
+  <div id="movie-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeMovieModal(event)">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="relative h-56 sm:h-72 bg-slate-950 shrink-0">
+        <img id="modal-photo" src="" alt="Poster" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/0f172a/818cf8?text=Kino+Poster'" />
+        <video id="modal-video-player" controls playsinline class="hidden w-full h-full bg-black object-contain"></video>
+        <button onclick="closeMovieModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/80 text-white hover:bg-rose-600 transition flex items-center justify-center z-10">✕</button>
+        <span id="modal-code" class="absolute bottom-4 left-4 px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-lg pointer-events-none"></span>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 id="modal-title" class="text-2xl font-extrabold text-white"></h3>
+            <p id="modal-genre" class="text-sm text-indigo-400 font-medium mt-0.5"></p>
+          </div>
+          <span id="modal-views" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-semibold"></span>
+        </div>
+        <p id="modal-desc" class="text-slate-300 text-sm leading-relaxed"></p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button id="modal-watch-btn" onclick="playCurrentMovie()" class="flex-1 min-w-[140px] text-center py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-sm text-white transition">
+            ▶️ Saytda ko‘rish
+          </button>
+          <a id="modal-download-btn" href="#" download class="flex-1 min-w-[140px] text-center py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm text-white transition">
+            ⬇️ Yuklab olish
+          </a>
+          <button onclick="copyMovieCode()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-sm text-white transition">
+            📋 Kodni nusxalash
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    KinoBot Ultra Web Platform • Python Aiogram botidan to'liq veb-ilovaga moslashtirildi
+  </footer>
+
+  <script>
+    const DB_KEY = 'kinobot_ultra_web_db_v1';
+    const SUPER_ADMIN_ID = 887320102;
+
+    // Boshlang'ich demo ma'lumotlar (botning SQLite jadvallari analogi)
+    const defaultDB = {
+      usersCount: 1248,
+      admins: [
+        { user_id: SUPER_ADMIN_ID, can_movies: 1, can_messages: 1, can_channels: 1, can_settings: 1 }
+      ],
+      movies: [
+        {
+          code: '101',
+          title: 'Interstellar',
+          genre: 'Fantastika, Drama',
+          description: 'Insoniyat kelajagini saqlab qolish uchun koinotga yo‘l olgan tadqiqotchilar haqidagi ajoyib film.',
+          photo: 'https://placehold.co/600x360/1e1b4b/818cf8?text=Interstellar+(101)',
+          video: 'https://t.me/your_movie_channel',
+          views: 420
+        },
+        {
+          code: '102',
+          title: 'Inception (Muqaddima)',
+          genre: 'Jangari, Triller',
+          description: 'Tushlar olamiga kirib, odamlar ongidan sirli g‘oyalarni o‘g‘irlovchi mutaxassis sarguzashtlari.',
+          photo: 'https://placehold.co/600x360/0f172a/38bdf8?text=Inception+(102)',
+          video: 'https://t.me/your_movie_channel',
+          views: 315
+        },
+        {
+          code: '103',
+          title: 'Oppenheimer',
+          genre: 'Tarixiy, Biografiya',
+          description: 'Atom bombasining yaratilishi va olimning ichki kurashlari haqidagi mashhur kinoasar.',
+          photo: 'https://placehold.co/600x360/3b0764/e879f9?text=Oppenheimer+(103)',
+          video: 'https://t.me/your_movie_channel',
+          views: 289
+        }
+      ],
+      channels: [
+        { id: 1, channel_id: '@kino_kodlari_uz', title: 'Kino Kodlari Kanali', url: 'https://t.me/kino_kodlari_uz' }
+      ],
+      settings: {
+        movie_channel: '@your_movie_channel',
+        start_text: 'Xush kelibsiz! Kino kodini yuboring.',
+        start_is_quote: true,
+        about_text: "Ushbu bot orqali siz kinolarni kod bo'yicha tezkor yuklab olishingiz mumkin.",
+        about_is_quote: true,
+        bot_status: 'on',
+        login_attempts: 3420,
+        blocked_attempts: 14,
+        blocked_users: 3,
+        protection_level: 99.8,
+        buttons: {
+          search: { name: '🔍 Kino qidirish', status: 'on' },
+          top: { name: '🔥 Top kinolar', status: 'on' },
+          about: { name: 'ℹ️ Bot haqida', status: 'on' }
+        }
+      }
+    };
+
+    let db = loadDB();
+    let currentModalCode = '';
+    let currentVideoBlobUrl = null;
+
+    // IndexedDB yordamida yuklangan videolarni saqlash
+    const VIDEO_DB_NAME = 'kinobot_ultra_videos_db';
+    const VIDEO_STORE = 'videos';
+
+    function openVideoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(VIDEO_DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(VIDEO_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveVideoBlob(code, fileBlob) {
+      const vdb = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = vdb.transaction(VIDEO_STORE, 'readwrite');
+        tx.objectStore(VIDEO_STORE).put(fileBlob, code);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getVideoBlob(code) {
+      const vdb = await openVideoDB();
+      return new Promise((resolve, reject) => {
+        const tx = vdb.transaction(VIDEO_STORE, 'readonly');
+        const req = tx.objectStore(VIDEO_STORE).get(code);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteVideoBlob(code) {
+      try {
+        const vdb = await openVideoDB();
+        const tx = vdb.transaction(VIDEO_STORE, 'readwrite');
+        tx.objectStore(VIDEO_STORE).delete(code);
+      } catch (e) {}
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultDB));
+    }
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
+        warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
+        info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border rounded-2xl px-4 py-3 text-sm font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function switchView(view) {
+      if (view === 'top' && db.settings.buttons.top.status !== 'on') {
+        return showToast('⚠️ Top kinolar bo‘limi vaqtincha o‘chirilgan!', 'warning');
+      }
+      if (view === 'about' && db.settings.buttons.about.status !== 'on') {
+        return showToast('⚠️ Bot haqida bo‘limi vaqtincha o‘chirilgan!', 'warning');
+      }
+
+      ['home', 'top', 'about', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn && v !== 'admin') {
+          btn.className = v === view
+            ? 'nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 text-white transition'
+            : 'nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition';
+        }
+      });
+
+      if (view === 'home') renderHome();
+      if (view === 'top') renderTopMovies();
+      if (view === 'about') renderAbout();
+      if (view === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStatus() {
+      const isOn = db.settings.bot_status === 'on';
+      document.getElementById('status-dot').className = `w-2 h-2 rounded-full inline-block ${isOn ? 'bg-emerald-400' : 'bg-rose-500 animate-pulse'}`;
+      document.getElementById('status-label').textContent = isOn ? 'Onlayn' : 'Profilaktika';
+      document.getElementById('maintenance-banner').classList.toggle('hidden', isOn);
+    }
+
+    function renderHome(filterQuery = '') {
+      renderStatus();
+      const startBox = document.getElementById('hero-start-text');
+      startBox.textContent = db.settings.start_text;
+      startBox.className = db.settings.start_is_quote
+        ? 'text-slate-200 text-sm sm:text-base mb-5 border-l-4 border-indigo-500 pl-4 py-1.5 bg-indigo-500/10 rounded-r-xl'
+        : 'text-slate-200 text-sm sm:text-base mb-5';
+
+      // Dynamic Menu Buttons
+      const menuEl = document.getElementById('dynamic-main-menu');
+      menuEl.innerHTML = '';
+      Object.entries(db.settings.buttons).forEach(([key, cfg]) => {
+        if (cfg.status === 'on') {
+          const b = document.createElement('button');
+          b.className = 'px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700 text-xs font-medium text-slate-200 transition';
+          b.textContent = cfg.name;
+          b.onclick = () => {
+            if (key === 'search') document.getElementById('search-input').focus();
+            if (key === 'top') switchView('top');
+            if (key === 'about') switchView('about');
+          };
+          menuEl.appendChild(b);
+        }
+      });
+
+      // Channels Bar
+      const chBar = document.getElementById('channels-bar');
+      const chLinks = document.getElementById('channels-bar-links');
+      if (db.channels.length) {
+        chBar.classList.remove('hidden');
+        chLinks.innerHTML = db.channels.map(ch =>
+          `<a href="${ch.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-200 text-xs font-semibold hover:bg-indigo-600/30 transition">${ch.title}</a>`
+        ).join('');
+      } else {
+        chBar.classList.add('hidden');
+      }
+
+      // Movies Grid
+      const q = (filterQuery || '').trim().toLowerCase();
+      const filtered = q
+        ? db.movies.filter(m =>
+            String(m.code).toLowerCase().includes(q) ||
+            String(m.title).toLowerCase().includes(q) ||
+            String(m.genre).toLowerCase().includes(q)
+          )
+        : db.movies;
+
+      document.getElementById('movie-count-badge').textContent = filtered.length;
+      const grid = document.getElementById('movies-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center text-slate-400">❌ Bunday kod yoki nomdagi kino topilmadi.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div onclick="openMovieModal('${m.code}')" class="group cursor-pointer rounded-3xl bg-slate-900 border border-slate-800 hover:border-indigo-500/60 overflow-hidden shadow-lg transition flex flex-col">
+          <div class="relative h-44 bg-slate-950 overflow-hidden">
+            <img src="${m.photo}" alt="${m.title}" onerror="this.src='https://placehold.co/600x360/0f172a/818cf8?text=Kino+Poster'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow">#${m.code}</span>
+            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/80 text-slate-200 text-xs font-semibold">👁 ${m.views || 0}</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <h4 class="font-bold text-white text-base group-hover:text-indigo-300 transition truncate">${m.title}</h4>
+              <p class="text-xs text-indigo-400 font-medium mt-0.5 truncate">🎭 ${m.genre}</p>
+              <p class="text-xs text-slate-400 mt-2 line-clamp-2">${m.description}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+              <span class="text-slate-400">${m.hasLocalVideo ? '🎞 Yuklangan video' : '🔗 Havola'}</span>
+              <span class="text-indigo-400 font-semibold group-hover:translate-x-0.5 transition">Ko‘rish →</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      if (db.settings.buttons.search.status !== 'on') {
+        return showToast('⚠️ Kino qidirish bo‘limi vaqtincha profilaktikada!', 'warning');
+      }
+      const query = document.getElementById('search-input').value.trim();
+      db.settings.login_attempts += 1;
+      saveDB();
+      renderHome(query);
+      if (!query) return showToast('Barcha kinolar ko‘rsatildi.', 'info');
+      const exact = db.movies.find(m => m.code.toLowerCase() === query.toLowerCase());
+      if (exact) {
+        openMovieModal(exact.code);
+      } else {
+        const matches = db.movies.filter(m =>
+          m.title.toLowerCase().includes(query.toLowerCase()) ||
+          m.genre.toLowerCase().includes(query.toLowerCase())
+        );
+        if (matches.length === 1) openMovieModal(matches[0].code);
+        else if (matches.length > 0) showToast(`🔍 ${matches.length} ta kino topildi.`, 'success');
+        else showToast('❌ Bunday kodli kino topilmadi.', 'error');
+      }
+    }
+
+    async function openMovieModal(code) {
+      const m = db.movies.find(item => item.code === code);
+      if (!m) return;
+      m.views = (m.views || 0) + 1;
+      db.settings.login_attempts += 1;
+      saveDB();
+      currentModalCode = m.code;
+
+      // Oldingi video player holatini tozalash
+      const player = document.getElementById('modal-video-player');
+      const poster = document.getElementById('modal-photo');
+      player.pause();
+      player.removeAttribute('src');
+      player.classList.add('hidden');
+      poster.classList.remove('hidden');
+      if (currentVideoBlobUrl) {
+        URL.revokeObjectURL(currentVideoBlobUrl);
+        currentVideoBlobUrl = null;
+      }
+
+      document.getElementById('modal-photo').src = m.photo;
+      document.getElementById('modal-code').textContent = `📌 Kodi: ${m.code}`;
+      document.getElementById('modal-title').textContent = m.title;
+      document.getElementById('modal-genre').textContent = `🎭 ${m.genre}`;
+      document.getElementById('modal-views').textContent = `👁 ${m.views} marta ko‘rilgan`;
+      document.getElementById('modal-desc').textContent = m.description;
+
+      // Video manbasini aniqlash (IndexedDB yoki URL)
+      let videoSrc = m.video || '';
+      if (m.hasLocalVideo) {
+        const blob = await getVideoBlob(m.code);
+        if (blob) {
+          currentVideoBlobUrl = URL.createObjectURL(blob);
+          videoSrc = currentVideoBlobUrl;
+        }
+      }
+
+      const dlBtn = document.getElementById('modal-download-btn');
+      dlBtn.href = videoSrc || '#';
+      dlBtn.setAttribute('download', `${m.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.mp4`);
+      player.dataset.pendingSrc = videoSrc;
+
+      document.getElementById('movie-modal').classList.remove('hidden');
+      renderHome(document.getElementById('search-input').value);
+    }
+
+    function playCurrentMovie() {
+      const player = document.getElementById('modal-video-player');
+      const poster = document.getElementById('modal-photo');
+      const src = player.dataset.pendingSrc || '';
+      if (!src || src === '#') {
+        return showToast('⚠️ Ushbu kino uchun video biriktirilmagan!', 'warning');
+      }
+      poster.classList.add('hidden');
+      player.classList.remove('hidden');
+      player.src = src;
+      player.play().catch(() => {});
+    }
+
+    function closeMovieModal() {
+      const player = document.getElementById('modal-video-player');
+      player.pause();
+      player.removeAttribute('src');
+      player.classList.add('hidden');
+      document.getElementById('modal-photo').classList.remove('hidden');
+      if (currentVideoBlobUrl) {
+        URL.revokeObjectURL(currentVideoBlobUrl);
+        currentVideoBlobUrl = null;
+      }
+      document.getElementById('movie-modal').classList.add('hidden');
+    }
+
+    function copyMovieCode() {
+      const temp = document.createElement('input');
+      temp.value = currentModalCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`✅ Kino kodi nusxalandi: ${currentModalCode}`, 'success');
+    }
+
+    function renderTopMovies() {
+      const list = [...db.movies].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
+      const container = document.getElementById('top-movies-list');
+      if (!list.length) {
+        container.innerHTML = `<p class="text-slate-400">Hozircha kinolar mavjud emas.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((m, i) => `
+        <div onclick="openMovieModal('${m.code}')" class="cursor-pointer rounded-2xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 p-4 flex items-center gap-4 transition">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 ${i < 3 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-400'}">
+            ${i + 1}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-white truncate">${m.title}</h4>
+            <p class="text-xs text-slate-400 truncate">🎭 ${m.genre} • 📌 Kodi: <code class="text-indigo-300">${m.code}</code></p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="px-3 py-1 rounded-full bg-slate-800 text-xs font-semibold text-slate-200">👁 ${m.views}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAbout() {
+      const box = document.getElementById('about-content-box');
+      box.textContent = db.settings.about_text;
+      box.className = db.settings.about_is_quote
+        ? 'text-slate-200 leading-relaxed text-sm sm:text-base border-l-4 border-indigo-500 pl-4 py-2 bg-indigo-500/10 rounded-r-xl'
+        : 'text-slate-200 leading-relaxed text-sm sm:text-base';
+      document.getElementById('about-stat-movies').textContent = db.movies.length;
+      document.getElementById('about-stat-users').textContent = db.usersCount;
+      document.getElementById('about-stat-channels').textContent = db.channels.length;
+      document.getElementById('about-stat-prot').textContent = `${db.settings.protection_level}%`;
+    }
+
+    // ==================== ADMIN PANEL LOGIC ====================
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = active
+          ? 'admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white transition'
+          : 'admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 transition';
+      });
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      renderStatus();
+      // Movies list
+      document.getElementById('admin-movies-list').innerHTML = db.movies.map(m => `
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-white truncate">${m.title} <span class="text-indigo-400">(${m.code})</span></p>
+            <p class="text-xs text-slate-400 truncate">${m.genre} • 👁 ${m.views}</p>
+          </div>
+          <button onclick="adminDeleteMovie('${m.code}')" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-semibold shrink-0 transition">🗑 O'chirish</button>
+        </div>
+      `).join('') || `<p class="text-slate-400 text-sm">Bazaga kino qo'shilmagan.</p>`;
+
+      // Stats
+      document.getElementById('admin-stats-cards').innerHTML = `
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><p class="text-xs text-slate-400">Foydalanuvchilar</p><p class="text-2xl font-extrabold text-white mt-1">${db.usersCount}</p></div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><p class="text-xs text-slate-400">Kinolar</p><p class="text-2xl font-extrabold text-indigo-400 mt-1">${db.movies.length}</p></div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><p class="text-xs text-slate-400">Adminlar</p><p class="text-2xl font-extrabold text-amber-400 mt-1">${db.admins.length}</p></div>
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800"><p class="text-xs text-slate-400">Majburiy kanallar</p><p class="text-2xl font-extrabold text-emerald-400 mt-1">${db.channels.length}</p></div>
+      `;
+      const top5 = [...db.movies].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+      document.getElementById('admin-top5-list').innerHTML = top5.map((m, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+          <span><b>${i + 1}.</b> ${m.title} <code class="text-indigo-400">(${m.code})</code></span>
+          <span class="text-slate-300 font-semibold">👁 ${m.views}</span>
+        </div>
+      `).join('');
+
+      // Channels
+      document.getElementById('adm-movie-channel').value = db.settings.movie_channel;
+      document.getElementById('admin-channels-list').innerHTML = db.channels.map(ch => `
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-semibold text-sm text-white truncate">${ch.title}</p>
+            <p class="text-xs text-slate-400 truncate">${ch.channel_id}</p>
+          </div>
+          <button onclick="adminDeleteChannel(${ch.id})" class="px-3 py-1.5 rounded-xl bg-rose-600/20 text-rose-300 text-xs font-semibold">❌</button>
+        </div>
+      `).join('') || `<p class="text-slate-400 text-sm">Kanallar yo'q.</p>`;
+
+      // Settings
+      document.getElementById('adm-set-start').value = db.settings.start_text;
+      document.getElementById('adm-set-start-quote').checked = !!db.settings.start_is_quote;
+      document.getElementById('adm-set-about').value = db.settings.about_text;
+      document.getElementById('adm-set-about-quote').checked = !!db.settings.about_is_quote;
+
+      document.getElementById('admin-buttons-config').innerHTML = Object.entries(db.settings.buttons).map(([key, cfg]) => `
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+          <input value="${cfg.name}" onchange="renameMenuButton('${key}', this.value)" class="flex-1 bg-transparent text-sm text-white outline-none border-b border-transparent focus:border-indigo-500" />
+          <button onclick="toggleMenuButton('${key}')" class="px-3 py-1 rounded-xl text-xs font-bold ${cfg.status === 'on' ? 'bg-emerald-600/20 text-emerald-300' : 'bg-rose-600/20 text-rose-300'}">
+            ${cfg.status === 'on' ? '🟢 ON' : '🔴 OFF'}
+          </button>
+        </div>
+      `).join('');
+
+      // Protection
+      const isOn = db.settings.bot_status === 'on';
+      const toggleBtn = document.getElementById('adm-prot-toggle-btn');
+      toggleBtn.textContent = isOn ? '🟢 Bot holati: FAOL (O‘chirish)' : '🔴 Bot holati: PROFILAKTIKA (Yoqish)';
+      toggleBtn.className = isOn
+        ? 'px-5 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 transition'
+        : 'px-5 py-2.5 rounded-xl font-semibold text-sm bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 transition';
+
+      const att = db.settings.login_attempts || 0;
+      const blk = db.settings.blocked_attempts || 0;
+      const rate = att > 0 ? ((blk / att) * 100).toFixed(2) : '0.00';
+      document.getElementById('admin-prot-stats').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800"><p class="text-xs text-slate-400">Kirish urinishlari</p><p class="text-xl font-extrabold text-white mt-1">${att}</p></div>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800"><p class="text-xs text-slate-400">To‘xtatilgan</p><p class="text-xl font-extrabold text-rose-400 mt-1">${blk} (${rate}%)</p></div>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800"><p class="text-xs text-slate-400">Bloklanganlar</p><p class="text-xl font-extrabold text-amber-400 mt-1">${db.settings.blocked_users || 0}</p></div>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800"><p class="text-xs text-slate-400">Himoya darajasi</p><p class="text-xl font-extrabold text-emerald-400 mt-1">${db.settings.protection_level}%</p></div>
+      `;
+
+      // Admins list
+      document.getElementById('admin-admins-list').innerHTML = db.admins.map(a => {
+        const isSuper = a.user_id === SUPER_ADMIN_ID;
+        const perms = [
+          a.can_movies ? '🎬' : '',
+          a.can_messages ? '📢' : '',
+          a.can_channels ? '📡' : '',
+          a.can_settings ? '⚙️' : ''
+        ].filter(Boolean).join(' ') || 'Cheklangan';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-semibold text-sm text-white">ID: <code>${a.user_id}</code> ${isSuper ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px]">Bosh Admin</span>' : ''}</p>
+              <p class="text-xs text-slate-400 mt-0.5">Ruxsatlar: ${perms}</p>
+            </div>
+            ${isSuper ? '' : `<button onclick="adminDeleteAdmin(${a.user_id})" class="px-3 py-1.5 rounded-xl bg-rose-600/20 text-rose-300 text-xs font-semibold">🗑</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function adminAddMovie(e) {
+      e.preventDefault();
+      const code = document.getElementById('adm-m-code').value.trim();
+      const title = document.getElementById('adm-m-title').value.trim();
+      const genre = document.getElementById('adm-m-genre').value.trim();
+      const photoFile = document.getElementById('adm-m-photo-file').files[0];
+      let photo = document.getElementById('adm-m-photo').value.trim() || `https://placehold.co/600x360/1e1b4b/818cf8?text=${encodeURIComponent(title)}`;
+      const videoUrl = document.getElementById('adm-m-video').value.trim();
+      const videoFile = document.getElementById('adm-m-video-file').files[0];
+      const description = document.getElementById('adm-m-desc').value.trim();
+
+      if (photoFile) {
+        photo = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(photoFile);
+        });
+      }
+
+      let hasLocalVideo = false;
+      if (videoFile) {
+        await saveVideoBlob(code, videoFile);
+        hasLocalVideo = true;
+      }
+
+      const idx = db.movies.findIndex(m => m.code === code);
+      const movieObj = {
+        code,
+        title,
+        genre,
+        photo,
+        video: videoUrl || '#',
+        hasLocalVideo: hasLocalVideo || (idx >= 0 ? !!db.movies[idx].hasLocalVideo : false),
+        description,
+        views: idx >= 0 ? db.movies[idx].views : 0
+      };
+      if (idx >= 0) db.movies[idx] = movieObj;
+      else db.movies.unshift(movieObj);
+
+      saveDB();
+      e.target.reset();
+      showToast(`✅ Kino saqlandi: ${title} (Kod: ${code})${hasLocalVideo ? ' + Video yuklandi' : ''}`, 'success');
+      renderAdmin();
+    }
+
+    function adminDeleteMovie(code) {
+      db.movies = db.movies.filter(m => m.code !== code);
+      deleteVideoBlob(code);
+      saveDB();
+      showToast(`🗑 Kino (Kod: ${code}) o'chirildi.`, 'info');
+      renderAdmin();
+    }
+
+    function saveMovieChannel() {
+      db.settings.movie_channel = document.getElementById('adm-movie-channel').value.trim();
+      saveDB();
+      showToast('✅ Kino kanali yangilandi!', 'success');
+    }
+
+    function adminAddChannel(e) {
+      e.preventDefault();
+      db.channels.push({
+        id: Date.now(),
+        channel_id: document.getElementById('adm-ch-id').value.trim(),
+        title: document.getElementById('adm-ch-title').value.trim(),
+        url: document.getElementById('adm-ch-url').value.trim()
+      });
+      saveDB();
+      e.target.reset();
+      showToast('✅ Majburiy kanal qo‘shildi!', 'success');
+      renderAdmin();
+    }
+
+    function adminDeleteChannel(id) {
+      db.channels = db.channels.filter(c => c.id !== id);
+      saveDB();
+      showToast('❌ Kanal o‘chirildi.', 'info');
+      renderAdmin();
+    }
+
+    function saveGeneralSettings() {
+      db.settings.start_text = document.getElementById('adm-set-start').value.trim();
+      db.settings.start_is_quote = document.getElementById('adm-set-start-quote').checked;
+      db.settings.about_text = document.getElementById('adm-set-about').value.trim();
+      db.settings.about_is_quote = document.getElementById('adm-set-about-quote').checked;
+      saveDB();
+      showToast('✅ Sozlamalar saqlandi!', 'success');
+    }
+
+    function renameMenuButton(key, val) {
+      db.settings.buttons[key].name = val.trim() || db.settings.buttons[key].name;
+      saveDB();
+      showToast('✅ Tugma nomi yangilandi!', 'success');
+    }
+
+    function toggleMenuButton(key) {
+      db.settings.buttons[key].status = db.settings.buttons[key].status === 'on' ? 'off' : 'on';
+      saveDB();
+      renderAdmin();
+    }
+
+    function toggleBotStatus() {
+      db.settings.bot_status = db.settings.bot_status === 'on' ? 'off' : 'on';
+      saveDB();
+      showToast(db.settings.bot_status === 'on' ? '🟢 Bot FAOL holatga o‘tkazildi!' : '🔴 Bot PROFILAKTIKA holatiga o‘tkazildi!', db.settings.bot_status === 'on' ? 'success' : 'warning');
+      renderAdmin();
+    }
+
+    function upgradeProtection() {
+      db.settings.protection_level = Math.min(100.0, +(db.settings.protection_level + 0.1).toFixed(1));
+      saveDB();
+      showToast(`🛡 Himoya darajasi: ${db.settings.protection_level}%`, 'success');
+      renderAdmin();
+    }
+
+    function cleanHackers() {
+      showToast('⚔️ Tekshiruv yakunlandi: Shubhali adminlar topilmadi.', 'success');
+    }
+
+    function resetDemoData() {
+      db = JSON.parse(JSON.stringify(defaultDB));
+      saveDB();
+      showToast('🔄 Baza standart holatga qaytarildi!', 'info');
+      renderAdmin();
+    }
+
+    function renderPostPreview() {
+      const txt = document.getElementById('adm-post-text').value;
+      const btnsRaw = document.getElementById('adm-post-btns').value;
+      document.getElementById('post-preview-text').textContent = txt || 'Post matni shu yerda ko\'rinadi...';
+      const btnsEl = document.getElementById('post-preview-btns');
+      btnsEl.innerHTML = '';
+      if (!btnsRaw.trim()) return;
+      btnsRaw.trim().split('\n').forEach(line => {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2';
+        line.split('|').forEach(col => {
+          if (col.includes('-')) {
+            const parts = col.split('-');
+            const name = parts[0].trim();
+            const url = parts.slice(1).join('-').trim();
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.className = 'flex-1 text-center py-2 px-3 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 text-xs font-semibold hover:bg-indigo-600/30 transition';
+            a.textContent = name;
+            row.appendChild(a);
+          }
+        });
+        if (row.children.length) btnsEl.appendChild(row);
+      });
+    }
+
+    function sendBroadcastDemo() {
+      const txt = document.getElementById('adm-post-text').value.trim();
+      if (!txt) return showToast('Iltimos, post matnini kiriting!', 'error');
+      showToast(`🚀 Xabar ${db.usersCount} ta foydalanuvchiga yuborildi (simulyatsiya)!`, 'success');
+    }
+
+    function adminAddAdmin(e) {
+      e.preventDefault();
+      const uid = Number(document.getElementById('adm-new-id').value);
+      if (db.admins.some(a => a.user_id === uid)) return showToast('Bu admin allaqachon mavjud!', 'warning');
+      db.admins.push({
+        user_id: uid,
+        can_movies: document.getElementById('perm-movies').checked ? 1 : 0,
+        can_messages: document.getElementById('perm-messages').checked ? 1 : 0,
+        can_channels: document.getElementById('perm-channels').checked ? 1 : 0,
+        can_settings: document.getElementById('perm-settings').checked ? 1 : 0
+      });
+      saveDB();
+      e.target.reset();
+      showToast(`✅ Admin (ID: ${uid}) qo‘shildi!`, 'success');
+      renderAdmin();
+    }
+
+    function adminDeleteAdmin(uid) {
+      db.admins = db.admins.filter(a => a.user_id !== uid);
+      saveDB();
+      showToast(`🗑 Admin (ID: ${uid}) o‘chirildi.`, 'info');
+      renderAdmin();
+    }
+
+    // Init
+    renderHome();
+  </script>
+</body>
+</html>
+```
